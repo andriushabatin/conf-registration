@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Регистрация на конференцию</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 40px 20px;
+      background-color: #f8f8f8;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    form {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px 30px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .error {
+      grid-column: 1 / -1;
+      color: red;
+      margin-top: -10px;
+    }
+
+    button {
+      grid-column: 1 / -1;
+      padding: 12px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Форма регистрации участников конференции</h2>
+
+  <form id="registrationForm">
+    <div class="full-width">
+      <label for="fullname">Фамилия, имя, отчество:</label>
+      <input type="text" id="fullname" name="fullname" required>
+    </div>
+
+    <div>
+      <label for="phone">Контактный телефон:</label>
+      <input type="tel" id="phone" name="phone" required placeholder="+7XXXXXXXXXX">
+    </div>
+
+    <div>
+      <label for="email">Адрес электронной почты:</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+
+    <div>
+      <label for="section">Секция конференции:</label>
+      <select id="section" name="section" required>
+        <option value="">-- Выберите секцию --</option>
+        <option value="math">Математика</option>
+        <option value="physics">Физика</option>
+        <option value="informatics">Информатика</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="birthdate">Дата рождения:</label>
+      <input type="date" id="birthdate" name="birthdate">
+    </div>
+
+    <div class="form-group full-width">
+      <input type="checkbox" id="hasPresentation" name="hasPresentation"/>
+      <label for="hasPresentation">Есть доклад?</label>
+    </div>
+
+    <div id="reportTopicDiv" class="hidden full-width">
+      <label for="reportTopic">Тема доклада:</label>
+      <textarea id="reportTopic" name="reportTopic" rows="3"></textarea>
+    </div>
+
+    <div id="errorMessages" class="error"></div>
+
+    <button type="submit">Зарегистрироваться</button>
+  </form>
+
+<script>
+  const form = document.getElementById('registrationForm');
+  const hasPresentation = document.getElementById('hasPresentation');
+  const reportTopicDiv = document.getElementById('reportTopicDiv');
+  const errorMessages = document.getElementById('errorMessages');
+
+  hasPresentation.addEventListener('change', () => {
+    if (hasPresentation.checked) {
+      reportTopicDiv.classList.remove('hidden');
+    } else {
+      reportTopicDiv.classList.add('hidden');
+    }
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    errorMessages.innerHTML = '';
+    let errors = [];
+
+    const fullname = document.getElementById('fullname').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const section = document.getElementById('section').value;
+    const birthdate = document.getElementById('birthdate').value;
+    const hasReport = hasPresentation.checked;
+    const reportTopic = document.getElementById('reportTopic').value.trim();
+
+    const nameRegex = /^[А-Яа-яЁё\s\-]+$/;
+    if (!nameRegex.test(fullname)) {
+      errors.push('ФИО должно содержать только русские буквы, пробелы и дефисы.');
+    }
+
+    const phoneRegex = /^\+7\d{10}$/;
+    if (!phoneRegex.test(phone)) {
+      errors.push('Телефон должен начинаться с +7 и содержать 11 цифр (например: +71234567890).');
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      errors.push('Введите корректный адрес электронной почты.');
+    }
+
+    if (section === '') {
+      errors.push('Пожалуйста, выберите секцию конференции.');
+    }
+
+    if (hasReport && reportTopic === '') {
+      errors.push('Пожалуйста, укажите тему доклада.');
+    }
+
+    if (errors.length > 0) {
+      errorMessages.innerHTML = errors.map(err => `<div>${err}</div>`).join('');
+      return;
+    }
+
+    const resultHTML = `
+      <div style="max-width: 800px; margin: 40px auto; font-family: Arial, sans-serif;">
+        <h2 style="text-align: center;">Регистрация завершена</h2>
+        <div style="background: #ffffff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+          <p><strong>ФИО:</strong> ${fullname}</p>
+          <p><strong>Телефон:</strong> ${phone}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Секция:</strong> ${section}</p>
+          <p><strong>Дата рождения:</strong> ${birthdate || 'Не указана'}</p>
+          <p><strong>Доклад:</strong> ${hasReport ? 'Да' : 'Нет'}</p>
+          ${hasReport ? `<p><strong>Тема доклада:</strong> ${reportTopic}</p>` : ''}
+        </div>
+      </div>
+    `;
+
+    document.body.innerHTML = resultHTML;
+  });
+</script>
+
+</body>
+</html>
